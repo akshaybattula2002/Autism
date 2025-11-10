@@ -1,0 +1,72 @@
+name: autism
+description: "A new Flutter project."
+
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+
+  cupertino_icons: ^1.0.8
+  get: ^4.7.2
+  flutter_dotenv: ^5.2.1
+  intl: ^0.20.2
+  url_launcher: ^6.3.1
+  pin_code_fields: ^8.0.1
+  rename_app: ^1.6.1
+  icons_launcher: ^3.0.0
+  flutter_otp_text_field: ^1.4.0+2
+  flutter_widget_from_html: ^0.16.0
+  app_settings: ^6.1.1
+  flutter_secure_storage: ^9.0.0
+  package_info_plus: ^8.1.2
+  device_preview: ^1.2.0
+  video_player: ^2.10.0
+  persistent_bottom_nav_bar_v2: ^6.1.0
+  font_awesome_flutter: ^10.9.1
+  quickalert: ^1.1.0
+  file_picker: ^10.3.3
+  path: ^1.9.1
+  image_picker: ^1.2.0
+  geolocator: ^14.0.2
+  geocoding: ^4.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+
+  flutter_lints: ^6.0.0
+
+
+flutter:
+
+
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - .env
+
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/static/Montserrat-Regular.ttf
+        - asset: assets/fonts/static/Montserrat-Bold.ttf
+
+
+icons_launcher:
+  image_path: "assets/images/newAppLogo.jpeg"
+  platforms:
+    android:
+      enable: true
+    ios:
+      enable: true
+
+
