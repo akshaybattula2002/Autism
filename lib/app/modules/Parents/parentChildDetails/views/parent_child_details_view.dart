@@ -27,66 +27,79 @@ class _ParentChildDetailsViewState extends State<ParentChildDetailsView> {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final data = controller.profileData;
+        final child = controller.childData.value;
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(height: 10),
-              const SizedBox(height: 12),
-              Text(
-                data["child_name"] ?? "",
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 25),
+        if (child == null) {
+          return const Center(
+            child: Text(
+              "No child details found",
+              style: TextStyle(fontSize: 16),
+            ),
+          );
+        }
 
-              // Info fields
-              _buildInfoTile("Age", data["age"]),
-              _buildInfoTile("Gender", data["gender"]),
-              _buildInfoTile("Grade", data["grade"]),
-              _buildInfoTile("School", data["school_name"]),
-              _buildInfoTile("Address", data["address"]),
-              _buildInfoTile("City", data["city"]),
-              _buildInfoTile("State", data["state"]),
-              _buildInfoTile("Country", data["country"]),
-              _buildInfoTile("PIN", data["pin"]),
-              _buildInfoTile("Blood Group", data["blood_group"]),
-              _buildInfoTile("Aadhar Card", data["aadhar_card"]),
-
-              const SizedBox(height: 35),
-
-              // Edit & Delete buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.lightBlue,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
-                      onPressed: () {
-                        Get.snackbar("Edit", "Edit Child Profile tapped");
-                      },
-                      icon: const Icon(Icons.edit, color: Colors.white),
-                      label: const Text(
-                        "Edit",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                        ),
+        return Column(
+          children: [
+            // Scrollable details
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const SizedBox(height: 10),
+                    Text(
+                      child.name ?? "Unknown",
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 25),
+
+                    _buildInfoTile("DOB", child.dob),
+                    _buildInfoTile("Gender", child.gender),
+                    _buildInfoTile("Grade", child.gradeClass),
+                    _buildInfoTile("School", child.school),
+                    _buildInfoTile("Address", child.address),
+                    _buildInfoTile("City", child.city),
+                    _buildInfoTile("State", child.state),
+                    _buildInfoTile("Country", child.country),
+                    _buildInfoTile("PIN", child.pincode?.toString()),
+                  ],
+                ),
+              ),
+            ),
+
+            // Bottom buttons
+            Padding(
+              padding: const EdgeInsets.all(18.0),
+              child: Row(
+                children: [
+                  // Expanded(
+                  //   child: ElevatedButton.icon(
+                  //     style: ElevatedButton.styleFrom(
+                  //       backgroundColor: AppColors.lightBlue,
+                  //       shape: RoundedRectangleBorder(
+                  //         borderRadius: BorderRadius.circular(12),
+                  //       ),
+                  //       padding: const EdgeInsets.symmetric(vertical: 14),
+                  //     ),
+                  //     onPressed: () {
+                  //       Get.snackbar("Edit", "Edit Child Profile tapped");
+                  //     },
+                  //     icon: const Icon(Icons.edit, color: Colors.white),
+                  //     label: const Text(
+                  //       "Edit",
+                  //       style: TextStyle(
+                  //         color: Colors.white,
+                  //         fontWeight: FontWeight.w600,
+                  //         fontSize: 15,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton.icon(
@@ -98,7 +111,7 @@ class _ParentChildDetailsViewState extends State<ParentChildDetailsView> {
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       onPressed: () {
-                        Get.snackbar("Delete", "Delete Child tapped");
+                        controller.confirmAndDelete();
                       },
                       icon: const Icon(Icons.delete, color: Colors.white),
                       label: const Text(
@@ -113,9 +126,8 @@ class _ParentChildDetailsViewState extends State<ParentChildDetailsView> {
                   ),
                 ],
               ),
-              const SizedBox(height: 30),
-            ],
-          ),
+            ),
+          ],
         );
       }),
     );

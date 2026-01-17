@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-import '../../../generalScreen/controllers/general_screen_controller.dart';
+import '../controllers/general_screen_controller.dart';
 
 class GeneralScreenBinding extends Bindings {
   @override

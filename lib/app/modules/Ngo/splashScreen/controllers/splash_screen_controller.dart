@@ -6,7 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:quickalert/quickalert.dart';
 
-import '../../../data/Splash/splash_service.dart';
+import '../../../../data/Splash/splash_service.dart';
 
 
 class SplashScreenController extends GetxController {
@@ -100,7 +100,15 @@ class SplashScreenController extends GetxController {
           userTypeId != null && userTypeId.trim().isNotEmpty) {
         // Valid employee login
         print("Navigating to dashboard");
-        Get.offNamed('/dashboard');
+        // Navigate based on user type
+        if (userTypeId == '1') {
+          Get.offNamed('/dashboard'); // Employee or admin
+        } else if (userTypeId == '2') {
+          Get.offNamed('/parent-dashboard'); // Parent
+        } else {
+          // Fallback if unknown user type
+          Get.offNamed('/login-screen');
+        }
       } else {
         // No employee name stored — force login
         print("Navigating to login");

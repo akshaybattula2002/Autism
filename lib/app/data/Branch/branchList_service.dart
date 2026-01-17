@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../api_helper/network/api_helper.dart';
 import '../../constants/api_urls.dart';
 import '../../model/branch_model.dart';

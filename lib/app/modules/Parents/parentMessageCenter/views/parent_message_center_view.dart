@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 
-import '../../../../Parents/parentMessageCenter/controllers/parent_message_center_controller.dart';
+import '../controllers/parent_message_center_controller.dart';
+
+
 
 
 class ParentMessageCenterView extends GetView<ParentMessageCenterController> {

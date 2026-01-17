@@ -30,6 +30,37 @@ abstract class Routes {
   static const SPLASH_SCREEN = _Paths.SPLASH_SCREEN;
   static const MY_PROFILE = _Paths.MY_PROFILE;
   static const PARENT_DETAILS = _Paths.PARENT_DETAILS;
+  static const PARENT_DASHBOARD = _Paths.PARENT_DASHBOARD;
+  static const PARENT_PROFILE = _Paths.PARENT_PROFILE;
+  static const PARENT_EARLY_ASSESSMENT = _Paths.PARENT_EARLY_ASSESSMENT;
+  static const PARENT_REPORTS = _Paths.PARENT_REPORTS;
+  static const PARENT_APPOINTMENT_DETAILS = _Paths.PARENT_APPOINTMENT_DETAILS;
+  static const PARENT_MESSAGE_CENTER = _Paths.PARENT_MESSAGE_CENTER;
+  static const PARENT_SEARCH_SCREEN = _Paths.PARENT_SEARCH_SCREEN;
+  static const PARENT_MY_NETWORK = _Paths.PARENT_MY_NETWORK;
+  static const PARENT_MY_PROFILE = _Paths.PARENT_MY_PROFILE;
+  static const PARENT_GUARDIAN = _Paths.PARENT_GUARDIAN;
+  static const PARENT_ADD_GUARDIAN = _Paths.PARENT_ADD_GUARDIAN;
+  static const PARENT_GUARDIAN_DETAILS = _Paths.PARENT_GUARDIAN_DETAILS;
+  static const PARENT_CHILD = _Paths.PARENT_CHILD;
+  static const PARENT_CHILD_DETAILS = _Paths.PARENT_CHILD_DETAILS;
+  static const PARENT_ADD_CHILD = _Paths.PARENT_ADD_CHILD;
+  static const ASSESSMENT_SUMMARY = _Paths.ASSESSMENT_SUMMARY;
+  static const SELECT_AUDIENCE = _Paths.SELECT_AUDIENCE;
+  static const ASSESSMENT_QUESTION = _Paths.ASSESSMENT_QUESTION;
+  static const ADD_ASSESSMENT = _Paths.ADD_ASSESSMENT;
+  static const PARENT_ASSESSMENT_CHILD_LIST =
+      _Paths.PARENT_ASSESSMENT_CHILD_LIST;
+  static const EDIT_PROFILE = _Paths.EDIT_PROFILE;
+  static const ASSESSMENT_QUESTION2 = _Paths.ASSESSMENT_QUESTION2;
+  static const ASSESSMENT_QUESTION3 = _Paths.ASSESSMENT_QUESTION3;
+  static const CHILD_ASSESSMENTPAGE = _Paths.CHILD_ASSESSMENTPAGE;
+  static const CHILD_ASSESSMENTDETAILS = _Paths.CHILD_ASSESSMENTDETAILS;
+  static const CHILD_ADD_ASSESSMENT = _Paths.CHILD_ADD_ASSESSMENT;
+  static const CONSULTANT_REGISTRATION = _Paths.CONSULTANT_REGISTRATION;
+  static const CONSULTANT_DASHBOARD = _Paths.CONSULTANT_DASHBOARD;
+  static const CONSULTANT_UPDATE_PROFILE = _Paths.CONSULTANT_UPDATE_PROFILE;
+  static const CONSULTANT_PROFILE = _Paths.CONSULTANT_PROFILE;
 }
 
 abstract class _Paths {
@@ -62,4 +93,34 @@ abstract class _Paths {
   static const SPLASH_SCREEN = '/splash-screen';
   static const MY_PROFILE = '/my-profile';
   static const PARENT_DETAILS = '/parent-details';
+  static const PARENT_DASHBOARD = '/parent-dashboard';
+  static const PARENT_PROFILE = '/parent-profile';
+  static const PARENT_EARLY_ASSESSMENT = '/parent-early-assessment';
+  static const PARENT_REPORTS = '/parent-reports';
+  static const PARENT_APPOINTMENT_DETAILS = '/parent-appointment-details';
+  static const PARENT_MESSAGE_CENTER = '/parent-message-center';
+  static const PARENT_SEARCH_SCREEN = '/parent-search-screen';
+  static const PARENT_MY_NETWORK = '/parent-my-network';
+  static const PARENT_MY_PROFILE = '/parent-my-profile';
+  static const PARENT_GUARDIAN = '/parent-guardian';
+  static const PARENT_ADD_GUARDIAN = '/parent-add-guardian';
+  static const PARENT_GUARDIAN_DETAILS = '/parent-guardian-details';
+  static const PARENT_CHILD = '/parent-child';
+  static const PARENT_CHILD_DETAILS = '/parent-child-details';
+  static const PARENT_ADD_CHILD = '/parent-add-child';
+  static const ASSESSMENT_SUMMARY = '/assessment-summary';
+  static const SELECT_AUDIENCE = '/select-audience';
+  static const ASSESSMENT_QUESTION = '/assessment-question';
+  static const ADD_ASSESSMENT = '/add-assessment';
+  static const PARENT_ASSESSMENT_CHILD_LIST = '/parent-assessment-child-list';
+  static const EDIT_PROFILE = '/edit-profile';
+  static const ASSESSMENT_QUESTION2 = '/assessment-question2';
+  static const ASSESSMENT_QUESTION3 = '/assessment-question3';
+  static const CHILD_ASSESSMENTPAGE = '/child-assessmentpage';
+  static const CHILD_ASSESSMENTDETAILS = '/child-assessmentdetails';
+  static const CHILD_ADD_ASSESSMENT = '/child-add-assessment';
+  static const CONSULTANT_REGISTRATION = '/consultant-registration';
+  static const CONSULTANT_DASHBOARD = '/consultant-dashboard';
+  static const CONSULTANT_UPDATE_PROFILE = '/consultant-update-profile';
+  static const CONSULTANT_PROFILE = '/consultant-profile';
 }

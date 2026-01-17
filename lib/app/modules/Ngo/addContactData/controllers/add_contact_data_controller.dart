@@ -6,8 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../data/Contact/contactSave_service.dart';
-import '../../../data/Contact/csvFile_service.dart';
+import '../../../../data/Contact/contactSave_service.dart';
+import '../../../../data/Contact/csvFile_service.dart';
+import '../../../../data/Contact/fetchProfession_service.dart';
 
 class AddContactDataController extends GetxController {
   final SaveContactApiService _saveContactApiService = SaveContactApiService();
@@ -15,9 +16,16 @@ class AddContactDataController extends GetxController {
 
   var appUserId = ''.obs;
   var isLoading = false.obs;
+  var isProfessionsLoading = false.obs; // Only for fetching professions
   var isEditMode = false.obs; // To know if it's edit mode
   late String contactId;
   var selectedCsvFile = Rxn<File>(); // 👈 to hold picked file
+// Dropdown Options
+  final List<String> genderList = ["Male", "Female", "Other"];
+  var professionList = <String>[].obs;  // Observable list for dropdown
+
+  var selectedGender = "".obs;
+  var selectedProfession = "".obs;
 
   // Form Controllers
   var nameController = TextEditingController();
@@ -30,35 +38,56 @@ class AddContactDataController extends GetxController {
   var linkedinController = TextEditingController();
   var twitterController = TextEditingController();
   final CsvFileService _csvFileService = CsvFileService();
+  final ProfessionService _professionService = ProfessionService();
 
   @override
   void onInit() {
     super.onInit();
-    _loadUserId();
+    _initializeData();   // <-- SAFE async call
+  }
+  Future<void> _initializeData() async {
+    await _loadUserId();
+    await loadProfessions();   // if needed
     _checkEditMode();
+  }
+
+
+
+  /// Fetch professions from API
+  Future<void> loadProfessions() async {
+    try {
+      isProfessionsLoading.value = true;
+      final list = await _professionService.fetchProfessions();
+      professionList.value = list;
+
+      if (list.isNotEmpty && selectedProfession.value.isEmpty) {
+        selectedProfession.value = list[0];
+      }
+    } catch (e) {
+      Get.snackbar(
+        "Error",
+        "Failed to load professions: $e",
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
+    } finally {
+      isProfessionsLoading.value = false;
+    }
   }
 
   // Load User ID
   Future<void> _loadUserId() async {
     try {
       final storedUserId = await _secureStorage.read(key: 'user_id');
-      if (storedUserId == null || storedUserId.isEmpty) {
-        Get.snackbar(
-          "Error",
-          "User ID not found.",
-          backgroundColor: Colors.redAccent,
-          colorText: Colors.white,
-        );
-      } else {
+      print("Loaded user ID: $storedUserId");
+
+      if (storedUserId != null && storedUserId.isNotEmpty) {
         appUserId.value = storedUserId;
+      } else {
+        print("❌ User ID not found in secure storage!");
       }
     } catch (e) {
-      Get.snackbar(
-        "Error",
-        "Failed to load user ID: $e",
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-      );
+      print("❌ Error loading user id: $e");
     }
   }
 
@@ -71,8 +100,10 @@ class AddContactDataController extends GetxController {
 
       contactId = contactData['id'] ?? '';
       nameController.text = contactData['name'] ?? '';
-      genderController.text = contactData['gender'] ?? '';
-      professionController.text = contactData['profession'] ?? '';
+      // genderController.text = contactData['gender'] ?? '';
+      // professionController.text = contactData['profession'] ?? '';
+      selectedGender.value = contactData['gender'] ?? '';
+      selectedProfession.value = contactData['profession'] ?? '';
       emailController.text = contactData['email'] ?? '';
       phoneController.text = contactData['phone'] ?? '';
       instagramController.text = contactData['instagram'] ?? '';
@@ -83,8 +114,13 @@ class AddContactDataController extends GetxController {
   }
 
   // Save or Update Contact
+// ------------------- SAVE CONTACT FIXED -------------------
+
   Future<void> saveContact() async {
+    print("➡️ saveContact() called");
+
     if (appUserId.value.isEmpty) {
+      isLoading.value = false;
       Get.snackbar(
         "Error",
         "User ID is not available. Cannot save contact.",
@@ -95,7 +131,9 @@ class AddContactDataController extends GetxController {
     }
 
     if (nameController.text.trim().isEmpty ||
-        (emailController.text.trim().isEmpty && phoneController.text.trim().isEmpty)) {
+        (emailController.text.trim().isEmpty &&
+            phoneController.text.trim().isEmpty)) {
+      isLoading.value = false;
       Get.snackbar(
         "Validation Error",
         "Please enter name and at least email or phone number.",
@@ -106,6 +144,7 @@ class AddContactDataController extends GetxController {
     }
 
     isLoading.value = true;
+    print("⏳ Saving contact...");
 
     try {
       final response = await _saveContactApiService.saveContact(
@@ -113,16 +152,28 @@ class AddContactDataController extends GetxController {
         name: nameController.text.trim(),
         email: emailController.text.trim(),
         phone: phoneController.text.trim(),
-        gender: genderController.text.trim(),
-        profession: professionController.text.trim(),
+        gender: selectedGender.value,
+        profession: selectedProfession.value,
         instagram: instagramController.text.trim(),
         facebook: facebookController.text.trim(),
         linkedin: linkedinController.text.trim(),
         twitter: twitterController.text.trim(),
-        contactId: isEditMode.value ? contactId : null, // pass ID if editing
+        contactId: isEditMode.value ? contactId : null,
       );
 
-      if (response['status'] == 'success') {
+      print("✔️ Save Contact API Response: $response");
+      print("Response TYPE: ${response.runtimeType}");
+
+      if (response == null || response.isEmpty) {
+        throw "Empty response from server";
+      }
+
+      // ------------- FIXED RESPONSE CHECK ----------------
+      final bool isSuccess =
+          (response['status'] == 'success') ||
+              (response['data']?['status'] == 'success');
+
+      if (isSuccess) {
         Get.snackbar(
           "Success",
           response['message'] ?? "Contact saved successfully!",
@@ -134,17 +185,20 @@ class AddContactDataController extends GetxController {
 
         if (!isEditMode.value) _clearFields();
 
-        Future.delayed(const Duration(seconds: 2), () {
-          Get.back();
+        // -------- Go back safely after save --------
+        Future.delayed(const Duration(milliseconds: 800), () {
+          Get.back(result: true);   // returning true will help refresh
         });
+      } else {
+        throw response['message'] ?? "Unknown error occurred";
       }
     } catch (e) {
-      String errorMessage = "Something went wrong!";
-      if (e.toString().contains('status code: 409')) {
-        errorMessage = "Contact already exists!";
+      print("❌ Error in saveContact(): $e");
+
+      if (e.toString().contains('409')) {
         Get.snackbar(
           "Already Exists",
-          errorMessage,
+          "Contact already exists!",
           backgroundColor: Colors.orange,
           colorText: Colors.white,
         );
@@ -160,6 +214,7 @@ class AddContactDataController extends GetxController {
       isLoading.value = false;
     }
   }
+
 
 
 

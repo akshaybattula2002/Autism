@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../constants/appColors.dart';
-import '../../../constants/customAppbar.dart';
-import '../../../constants/customDrawer.dart';
+import '../../../../constants/appColors.dart';
+import '../../../../constants/customAppbar.dart';
+import '../../../../constants/customDrawer.dart';
 import '../controllers/campaign_controller.dart';
-import '../../../routes/app_pages.dart';
+import '../../../../routes/app_pages.dart';
+
+
 
 class CampaignView extends GetView<CampaignController> {
   const CampaignView({super.key});
@@ -23,39 +25,49 @@ class CampaignView extends GetView<CampaignController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: ListView.separated(
-                itemCount: 3, // dummy campaigns
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  return CampaignCard(
-                    title: 'Dummy Campaign ${index + 1}',
-                    description:
-                    'This is a short description for Dummy Campaign ${index + 1}. It highlights the campaign objectives and goals.',
-                    socialChannels: 'Facebook, Twitter, Instagram',
-                    onTap: () {
-                      Get.toNamed(
-                        Routes.CAMPAIGN_DETAIL_SCREEN,
-                        arguments: {
-                          'id': index + 1,
-                          'title': 'Dummy Campaign ${index + 1}',
-                          'description':
-                          'This is a short description for Dummy Campaign ${index + 1}. It highlights the campaign objectives and goals.',
-                          'socialChannels': 'Facebook, Twitter, Instagram',
-                        },
-                      );
-                    },
+              child: Obx(() {
+                if (controller.campaigns.isEmpty) {
+                  return Center(
+                    child: Text("No campaigns available."),
                   );
-                },
-              ),
+                }
+                return ListView.separated(
+                  itemCount: controller.campaigns.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final campaign = controller.campaigns[index];
+                    return CampaignCard(
+                      title: campaign.title,
+                      campaignTypeId: campaign.campaignTypeId,  // Pass campaign type ID
+                      status: campaign.status,  // Pass status instead of description
+                      onTap: () {
+                        Get.toNamed(
+                          Routes.CAMPAIGN_DETAIL_SCREEN,
+                          arguments: {
+                            'id': campaign.id,
+                            'title': campaign.title,
+                            'status': campaign.status,  // Pass status to details screen
+                          },
+                        )?.then((_) {
+                        // Refetch the campaigns list after returning
+                        controller.fetchCampaignList(); // Ensure this method reloads the list
+                        });
+                      },
+                    );
+                  },
+                );
+              }),
             ),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Get.toNamed(Routes.ADD_CAMPAIGN_SCREEN);
-        },
-        backgroundColor: AppColors.orange,
+          Get.toNamed(Routes.ADD_CAMPAIGN_SCREEN)?.then((_) {
+            // Refetch the campaigns list after adding a new campaign
+            controller.fetchCampaignList();
+          });
+        },        backgroundColor: AppColors.orange,
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text(
           "Add Campaign",
@@ -69,29 +81,37 @@ class CampaignView extends GetView<CampaignController> {
   }
 }
 
-class CampaignCard extends StatefulWidget {
+class CampaignCard extends StatelessWidget {
   final String title;
-  final String description;
-  final String socialChannels;
+  final int campaignTypeId;  // Removed description, added status
+  final String status;  // New status field
   final VoidCallback onTap;
 
   const CampaignCard({
     required this.title,
-    required this.description,
-    required this.socialChannels,
+    required this.campaignTypeId,
+    required this.status,  // Required to display the status
     required this.onTap,
   });
 
-  @override
-  State<CampaignCard> createState() => _CampaignCardState();
-}
+  String getSocialChannel() {
+    switch (campaignTypeId) {
+      case 1:
+        return 'Social Media';
+      case 2:
+        return 'Email';
+      case 3:
+        return 'WhatsApp';
+      default:
+        return 'Unknown';  // Fallback if campaign type is not recognized
+    }
+  }
 
-class _CampaignCardState extends State<CampaignCard> {
   @override
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
-      onTap: widget.onTap,
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
@@ -123,22 +143,12 @@ class _CampaignCardState extends State<CampaignCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.title,
+                    title,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: AppColors.darkBlue,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    widget.description,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: AppColors.darkBlue.withOpacity(0.8),
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
                   Row(
@@ -151,7 +161,7 @@ class _CampaignCardState extends State<CampaignCard> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          widget.socialChannels,
+                          getSocialChannel(),  // Show the correct channel based on campaignTypeId
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColors.darkBlue.withOpacity(0.8),
@@ -160,6 +170,18 @@ class _CampaignCardState extends State<CampaignCard> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 6),
+                  // Display the status instead of description
+                  Text(
+                    status,  // Display campaign status
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.darkBlue.withOpacity(0.8),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),

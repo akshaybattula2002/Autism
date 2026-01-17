@@ -1,13 +1,15 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
-import '../../../data/Login/countries_service.dart';
-import '../../../data/Login/login_service.dart';
+import '../../../../data/Login/countries_service.dart';
+import '../../../../data/Login/google_service.dart';
+import '../../../../data/Login/login_service.dart';
 
 class LoginScreenController extends GetxController {
   final TextEditingController emailOrPhoneController = TextEditingController();
   final CountryService _countryService = CountryService();
   final LoginService _loginService = LoginService();
+  final GoogleSignInService _googleService = GoogleSignInService(); // 👈 added
 
   var isEmailSelected = true.obs;
   var errorMessage = ''.obs;
@@ -119,9 +121,53 @@ class LoginScreenController extends GetxController {
     }
   }
 
-  void loginWithGoogle() {
-    Get.snackbar('Google Login', 'Google Sign-In clicked!');
+
+
+
+
+  Future<void> loginWithGoogle() async {
+    isLoading.value = true;
+    try {
+      final idToken = await _googleService.signInAndGetIdToken();
+
+      if (idToken != null) {
+        print('✅ Google ID Token: $idToken');
+        Get.snackbar(
+          'Google Sign-In Successful',
+          'Fetched ID Token successfully!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green.shade600,
+          colorText: Colors.white,
+          duration: const Duration(seconds: 3),
+          instantInit: false,
+        );
+
+        // 🔜 Later: send this token to Laravel backend
+        // final response = await _loginService.googleLogin(idToken);
+      } else {
+        Get.snackbar(
+          'Google Sign-In',
+          'Sign-in canceled by user.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.orange.shade600,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Google Sign-In Failed',
+        e.toString(),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.shade600,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
+
+
+
 
   @override
   void onClose() {

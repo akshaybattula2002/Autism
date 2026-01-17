@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import '../api_helper/network/api_helper.dart';
-import '../constants/api_urls.dart';
+import '../../api_helper/network/api_helper.dart';
+import '../../constants/api_urls.dart';
 import 'package:http/http.dart' as http;
 
 class SaveCampaignApiService {
@@ -23,10 +23,18 @@ class SaveCampaignApiService {
     required int campaignTypeId,
     required String text,
     File? mediaFile,
-    String? mediaType, // "image" or "video"
-    String? gender,
-    String? profession,
+    String? mediaType,
     String? platform,
+
+    // Email fields
+    String? emailGender,
+    String? emailProfession,
+
+    // WhatsApp fields
+    String? whatsappGender,
+    String? whatsappProfession,
+
+    // Social fields
     String? facebook,
     String? instagram,
     String? linkedin,
@@ -42,19 +50,32 @@ class SaveCampaignApiService {
       'text': text,
     };
 
-    if (platform?.trim().isNotEmpty ?? false) formData['platform'] = platform;
-    if (gender?.trim().isNotEmpty ?? false) formData['gender'] = gender;
-    if (profession?.trim().isNotEmpty ?? false) formData['profession'] = profession;
+    if (platform != null) {
+      formData['platform'] = platform;
+    }
+
+    // Social media fields
     if (facebook != null) formData['facebook'] = facebook;
     if (instagram != null) formData['instagram'] = instagram;
     if (linkedin != null) formData['linkedin'] = linkedin;
     if (twitter != null) formData['twitter'] = twitter;
 
-    // Attach media file if exists
+    // Email fields
+    if (emailGender != null) formData['email_gender'] = emailGender;
+    if (emailProfession != null) formData['email_profession'] = emailProfession;
+
+    // WhatsApp fields
+    if (whatsappGender != null) formData['whatsapp_gender'] = whatsappGender;
+    if (whatsappProfession != null) formData['whatsapp_profession'] = whatsappProfession;
+
+    // Attach media file
     if (mediaFile != null && mediaType != null) {
       final fileName = mediaFile.path.split('/').last;
-      formData[mediaType] =
-      await http.MultipartFile.fromPath(mediaType, mediaFile.path, filename: fileName);
+      formData[mediaType] = await http.MultipartFile.fromPath(
+        mediaType,
+        mediaFile.path,
+        filename: fileName,
+      );
     }
 
     try {
@@ -62,6 +83,7 @@ class SaveCampaignApiService {
         url: AppUrl.campaignSave,
         formData: formData,
       );
+
       return json.decode(response.body);
     } catch (e, stacktrace) {
       print("Error in _saveCampaignWithMedia: $e");
@@ -117,8 +139,8 @@ class SaveCampaignApiService {
       mediaFile: mediaFile,
       mediaType: mediaType,
       platform: 'email',
-      gender: emailGender,
-      profession: emailProfession,
+      emailGender: emailGender,
+      emailProfession: emailProfession,
     );
   }
 
@@ -141,8 +163,8 @@ class SaveCampaignApiService {
       mediaFile: mediaFile,
       mediaType: mediaType,
       platform: 'whatsapp',
-      gender: whatsappGender,
-      profession: whatsappProfession,
+      whatsappGender: whatsappGender,
+      whatsappProfession: whatsappProfession,
     );
   }
 }

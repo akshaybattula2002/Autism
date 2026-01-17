@@ -112,4 +112,40 @@ class NetworkApiService {
     }
   }
 
+
+
+  Future<http.Response> postApiRawJson({
+    required String url,
+    required Map<String, dynamic> data,
+    String? bearerToken,
+  }) async {
+    try {
+      final headers = <String, String>{
+        'Content-Type': 'application/json', // JSON content type
+      };
+
+      if (bearerToken != null && bearerToken.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $bearerToken';
+      }
+
+      final response = await http.post(
+        Uri.parse("${AppUrl.baseUrl}$url"),
+        headers: headers,
+        body: json.encode(data), // encode map to JSON
+      );
+
+      if ([200, 201, 400, 401, 422, 403, 409].contains(response.statusCode)) {
+        return response;
+      } else {
+        throw FetchDataException(
+            "Failed to load data, status code: ${response.statusCode}");
+      }
+    } on SocketException {
+      throw FetchDataException("No internet connection");
+    }
+  }
+
+
+
+
 }

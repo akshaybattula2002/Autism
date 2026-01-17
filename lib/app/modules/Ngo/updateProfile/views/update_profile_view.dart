@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../constants/appColors.dart';
-import '../../../constants/customAppbar.dart';
+import '../../../../constants/appColors.dart';
+import '../../../../constants/customAppbar.dart';
 import '../controllers/update_profile_controller.dart';
 
 class UpdateProfileView extends StatefulWidget {
@@ -39,9 +39,6 @@ class _UpdateProfileViewState extends State<UpdateProfileView> {
                   icon: Icons.confirmation_num),
               _buildTextField("GST Number", controller.gstController,
                   icon: Icons.receipt_long),
-              // _buildDropdown("Registered As", controller.registeredAs,
-              //     controller.registeredAsOptions,
-              //     icon: Icons.account_balance),
               _buildTextField("No. of Employees", controller.employeesController,
                   keyboardType: TextInputType.number, icon: Icons.people),
               _buildTextField("No. of Branches", controller.branchesController,

@@ -47,8 +47,19 @@ class OtpScreenController extends GetxController {
 
       if (response['status'] == 'success') {
         final userData = response['data'] ?? {};
+        final branchDetails = response['branchDetails'];
+
         final userId = userData['id'];
         final userTypeId = userData['user_type_id'];
+        final parentId = userData['parent_id'];     // ✅ New field
+        String? branchId;
+
+// ✅ Safely handle branchDetails whether it’s a list or a map
+        if (branchDetails is List && branchDetails.isNotEmpty) {
+          branchId = branchDetails.first['id']?.toString();
+        } else if (branchDetails is Map) {
+          branchId = branchDetails['id']?.toString();
+        }
         final mobile = userData['mobile']?.toString() ?? '';
         final email = userData['email']?.toString() ?? '';
         final userName = response['name']?.toString() ?? ''; // ✅ Get name from response
@@ -66,7 +77,15 @@ class OtpScreenController extends GetxController {
           await _secureStorage.write(
               key: 'user_type_id', value: userTypeId.toString());
         }
-
+        // ✅ Save parent_id and branch_id if available
+        if (parentId != null && parentId.toString().isNotEmpty) {
+          await _secureStorage.write(key: 'parent_id', value: parentId.toString());
+          print("✅ Saved parentId: $parentId");
+        }
+        if (branchId != null && branchId.toString().isNotEmpty) {
+          await _secureStorage.write(key: 'branch_id', value: branchId.toString());
+          print("✅ Saved branchId: $branchId");
+        }
         // Save user name if present
         if (userName.isNotEmpty) {
           await _secureStorage.write(key: 'user_name', value: userName);
@@ -106,11 +125,22 @@ class OtpScreenController extends GetxController {
         );
 
         // ✅ Navigate based on user type
-        if (userTypeId != null && userTypeId.toString().isNotEmpty) {
-          Get.offAllNamed('/dashboard');
+        if (userTypeId != null) {
+          if (userTypeId.toString() == "1") {
+            Get.offAllNamed('/dashboard'); // Employee dashboard
+          }
+          else if (userTypeId.toString() == "2") {
+            Get.offAllNamed('/parent-dashboard'); // Parent dashboard
+          }
+          else {
+            // Unknown user type → Go to default create screen
+            Get.offAllNamed('/create');
+          }
         } else {
+          // If no user type found → go to create details
           Get.offAllNamed('/create');
         }
+
       } else {
         errorMessage.value = response['message'] ?? 'OTP verification failed.';
       }

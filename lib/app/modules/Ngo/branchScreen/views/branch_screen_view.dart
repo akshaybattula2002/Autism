@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../constants/appColors.dart';
-import '../../../constants/customAppbar.dart';
-import '../../../routes/app_pages.dart';
+import '../../../../constants/appColors.dart';
+import '../../../../constants/customAppbar.dart';
+import '../../../../routes/app_pages.dart';
 import '../controllers/branch_screen_controller.dart';
 
 class BranchScreenView extends GetView<BranchScreenController> {
@@ -60,7 +60,7 @@ class BranchScreenView extends GetView<BranchScreenController> {
               contactPerson: branch.contactPerson,
               mobile: branch.branchMobile ?? 'N/A',
               onTap: () {
-                Get.toNamed(Routes.BRANCH_DETAILS_SCREEN, arguments: branch);
+                controller.openBranchDetails(branch.id.toString()); // Use new method
               },
             );
           },

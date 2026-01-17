@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../../../constants/appColors.dart';
-import '../../../constants/customAppbar.dart';
+import '../../../../constants/appColors.dart';
+import '../../../../constants/customAppbar.dart';
 import '../controllers/contact_details_screen_controller.dart';
 
 class ContactDetailsScreenView extends GetView<ContactDetailsScreenController> {
@@ -77,22 +77,20 @@ class ContactDetailsScreenView extends GetView<ContactDetailsScreenController> {
                     child: SizedBox(
                       height: 48,
                       child: OutlinedButton.icon(
-                        onPressed: () {
-                          // Delete logic
-                        },
+                        onPressed: () => controller.deleteContact(context), // ✅ updated
                         icon: const Icon(Icons.delete, color: Colors.white, size: 18),
-                        label: const Text(
-                          "Delete",
-                          style: TextStyle(color: Colors.white, fontSize: 13),
-                        ),
+                        label: Obx(() => controller.isDeleting.value
+                            ? const Text("Deleting...", style: TextStyle(color: Colors.white, fontSize: 13))
+                            : const Text("Delete", style: TextStyle(color: Colors.white, fontSize: 13))),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.lightBlue, // same as Cancel button
+                          backgroundColor: AppColors.lightBlue,
                           side: BorderSide(color: Colors.transparent),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                       ),
+
                     ),
                   ),
                 ],

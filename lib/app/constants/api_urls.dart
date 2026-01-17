@@ -17,5 +17,24 @@ class AppUrl {
   static String bulkContactSave = dotenv.env['BULK_CONTACT_API']!;
   static String branchSave = dotenv.env['BRANCH_SAVE_API']!;
   static String demoCsv = dotenv.env['DEMO_CSV_FILE']!;
+  static String branchDelete = dotenv.env['BRANCH_DELETE_API']!;
+  static String contactDelete = dotenv.env['CONTACT_DELETE_API']!;
+  static String fetchProfession = dotenv.env['PROFESSION_LIST_API']!;
+  static String assessmentDetails = dotenv.env['ASSESSMENT_DETAILS_API']!;
+  static String assessmentSubmit = dotenv.env['ASSESSMENT_SAVE_API']!;
+  static String campaignSave = dotenv.env['CAMPAIGN_SAVE_API']!;
+  static String childList = dotenv.env['CHILD_LIST_API']!;
+  static String childDelete = dotenv.env['CHILD_DELETE_API']!;
+  static String childSave = dotenv.env['CHILD_SAVE_API']!;
+  static String assessmentList = dotenv.env['ASSESSMENT_LIST_API']!;
+  static String campaignList = dotenv.env['CAMPAIGN_LIST_API']!;
+  static String guardianList = dotenv.env['GUARDIAN_LIST_API']!;
+  static String ngoSocialMediaSave = dotenv.env['NGO_SOCIAL_MEDIA_UPDATE_API']!;
+  static String guardianDelete = dotenv.env['GUARDIAN_DELETE_API']!;
+  static String guardianSave = dotenv.env['GUARDIAN_SAVE_API']!;
+  static String assessmentSubmitType2 = dotenv.env['ASSESSMENT_TYPE2_SAVE_API']!;
+  static String assessmentAnswerList = dotenv.env['ASSESSMENT_ANSWER_LIST_API']!;
+  static String assessmentDetailsList = dotenv.env['ASSESSMENT_ANSWER_DETAILS_API']!;
+
 
 }

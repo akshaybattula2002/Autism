@@ -5,8 +5,6 @@ import '../../constants/api_urls.dart';
 class SaveBranchApiService {
   final NetworkApiService _apiService = NetworkApiService();
 
-  /// Save or update a branch
-  /// If [branchId] is provided, the branch will be updated
   Future<Map<String, dynamic>> saveBranch({
     required String userId,
     required String branchLocation,

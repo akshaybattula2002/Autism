@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../constants/appColors.dart';
 import '../../../../constants/customAppbar.dart';
-import '../../../generalScreen/controllers/general_screen_controller.dart';
 import '../../../../routes/app_pages.dart';
+import '../controllers/general_screen_controller.dart';
 
 class GeneralScreenView extends GetView<GeneralScreenController> {
   const GeneralScreenView({super.key});

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 
-import '../../../constants/appColors.dart';
-import '../../../constants/customAppbar.dart';
-import '../../../constants/customDrawer.dart';
+import '../../../../constants/appColors.dart';
+import '../../../../constants/customAppbar.dart';
+import '../../../../constants/customDrawer.dart';
 import '../controllers/the_network_controller.dart';
 
 class TheNetworkView extends GetView<TheNetworkController> {

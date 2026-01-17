@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import '../../../../constants/appColors.dart';
 import '../../../../constants/customAppbar.dart';
 import '../controllers/my_profile_controller.dart';
-import '../../../updateProfile/views/update_profile_view.dart';
+import '../../updateProfile/views/update_profile_view.dart';
 
 class MyProfileView extends StatefulWidget {
   const MyProfileView({super.key});

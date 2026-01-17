@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../constants/appColors.dart';
-import '../../../../../constants/customAppbar.dart';
-import '../../../../../routes/app_pages.dart';
-import '../../../../Parents/parentChild/controllers/parent_child_controller.dart';
+
+import '../../../../constants/appColors.dart';
+import '../../../../constants/customAppbar.dart';
+import '../../../../routes/app_pages.dart';
+import '../controllers/parent_child_controller.dart';
 
 class ParentChildView extends GetView<ParentChildController> {
   const ParentChildView({super.key});
@@ -42,11 +43,15 @@ class ParentChildView extends GetView<ParentChildController> {
           itemBuilder: (context, index) {
             final child = children[index];
             return ChildCard(
-              name: child['name'] ?? 'Unknown',
-              age: child['age'] ?? 'N/A',
-              grade: child['grade'] ?? 'N/A',
+              name: child.name ?? 'Unknown',
+              age: child.dob ?? 'N/A',
+              gender: child.gender ?? 'N/A',
               onTap: () {
-                Get.toNamed(Routes.PARENT_CHILD_DETAILS);
+                Get.toNamed(Routes.PARENT_CHILD_DETAILS,
+                    arguments: {"child_id": child.id})?.then((_) {
+                  controller.fetchChildrenList();
+                });
+
               },
             );
           },
@@ -72,14 +77,14 @@ class ParentChildView extends GetView<ParentChildController> {
 class ChildCard extends StatelessWidget {
   final String name;
   final String age;
-  final String grade;
+  final String gender;
   final VoidCallback onTap;
 
   const ChildCard({
     super.key,
     required this.name,
     required this.age,
-    required this.grade,
+    required this.gender,
     required this.onTap,
   });
 
@@ -104,16 +109,16 @@ class ChildCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: AppColors.lightBlue.withOpacity(0.2),
-              child: Icon(
-                Icons.child_care,
-                color: AppColors.lightBlue,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 16),
+            // CircleAvatar(
+            //   radius: 22,
+            //   backgroundColor: AppColors.lightBlue.withOpacity(0.2),
+            //   child: Icon(
+            //     Icons.child_care,
+            //     color: AppColors.lightBlue,
+            //     size: 22,
+            //   ),
+            // ),
+            // const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +138,7 @@ class ChildCard extends StatelessWidget {
                           size: 16, color: AppColors.darkBlue.withOpacity(0.7)),
                       const SizedBox(width: 6),
                       Text(
-                        "Age: $age",
+                        "DOB: $age",
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColors.darkBlue.withOpacity(0.8),
@@ -148,7 +153,7 @@ class ChildCard extends StatelessWidget {
                           size: 16, color: AppColors.orange.withOpacity(0.8)),
                       const SizedBox(width: 6),
                       Text(
-                        "Grade: $grade",
+                        "Gender: $gender",
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColors.darkBlue.withOpacity(0.8),

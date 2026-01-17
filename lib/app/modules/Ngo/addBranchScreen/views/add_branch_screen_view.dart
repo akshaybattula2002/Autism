@@ -1,7 +1,7 @@
 import 'package:autism/app/constants/appColors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../constants/customAppbar.dart';
+import '../../../../constants/customAppbar.dart';
 import '../controllers/add_branch_screen_controller.dart';
 
 class AddBranchScreenView extends GetView<AddBranchScreenController> {

@@ -2,8 +2,8 @@ import 'package:autism/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../../../constants/appColors.dart';
-import '../../../constants/customAppbar.dart';
+import '../../../../constants/appColors.dart';
+import '../../../../constants/customAppbar.dart';
 import '../controllers/branch_details_screen_controller.dart';
 
 class BranchDetailsScreenView extends GetView<BranchDetailsScreenController> {
@@ -58,7 +58,7 @@ class BranchDetailsScreenView extends GetView<BranchDetailsScreenController> {
           ),
         );
       }),
-      bottomNavigationBar: _actionButtons(),
+      bottomNavigationBar: _actionButtons(context),
     );
   }
 
@@ -165,70 +165,77 @@ class BranchDetailsScreenView extends GetView<BranchDetailsScreenController> {
   }
 
   // 🔹 Bottom Action Buttons
-  Widget _actionButtons() {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Row(
-        children: [
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: () {
-                // Navigate to AddBranchScreen in edit mode
-                Get.toNamed(
-                  Routes.ADD_BRANCH_SCREEN,
-                  arguments: {
-                    'branchData': {
-                      'id': controller.branchId, // branchId is already a String
-                      'branchLocation': controller.location.value,
-                      'branchAddress': controller.address.value,
-                      'country': controller.country.value,
-                      'state': controller.state.value,
-                      'pincode': controller.pincode.value,
-                      'url': controller.website.value,
-                      'latLog': controller.googleLocation.value,
-                      'branchEmail': controller.email.value,
-                      'branchMobile': controller.phoneNumber.value,
-                      'contactPerson': controller.contactPerson.value,
-                      'branchName': controller.branchName.value,
-                    }
-                  },
-                );
+  Widget _actionButtons(BuildContext context) {
+    return Obx(() {
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            // ✅ Always show Edit button
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Get.toNamed(
+                    Routes.ADD_BRANCH_SCREEN,
+                    arguments: {
+                      'branchData': {
+                        'id': controller.branchId,
+                        'branchLocation': controller.location.value,
+                        'branchAddress': controller.address.value,
+                        'country': controller.country.value,
+                        'state': controller.state.value,
+                        'pincode': controller.pincode.value,
+                        'url': controller.website.value,
+                        'latLog': controller.googleLocation.value,
+                        'branchEmail': controller.email.value,
+                        'branchMobile': controller.phoneNumber.value,
+                        'contactPerson': controller.contactPerson.value,
+                        'branchName': controller.branchName.value,
+                      }
+                    },
+                  );
+                },
+                icon: const Icon(Icons.edit),
+                label: const Text("Edit"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.lightBlue,
+                  foregroundColor: AppColors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  textStyle: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w600),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
 
-              },
-              icon: const Icon(Icons.edit),
-              label: const Text("Edit"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.lightBlue,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+            // ✅ Show Delete only if user has NO parentId
+            if (!controller.hasParentId.value) ...[
+              const SizedBox(width: 16),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () => controller.deleteBranch(context),
+                  icon: const Icon(Icons.delete),
+                  label: Obx(() => controller.isDeleting.value
+                      ? const Text("Deleting...")
+                      : const Text("Delete")),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.redAccent,
+                    foregroundColor: AppColors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    textStyle: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w600),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: () {
-                // Add delete functionality here
-              },
-              icon: const Icon(Icons.delete),
-              label: const Text("Delete"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+            ],
+          ],
+        ),
+      );
+    });
   }
 }

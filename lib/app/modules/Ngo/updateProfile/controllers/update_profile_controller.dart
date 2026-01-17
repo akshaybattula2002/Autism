@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../routes/app_pages.dart';
+import '../../../../routes/app_pages.dart';
 
 class UpdateProfileController extends GetxController {
   final formKey = GlobalKey<FormState>();

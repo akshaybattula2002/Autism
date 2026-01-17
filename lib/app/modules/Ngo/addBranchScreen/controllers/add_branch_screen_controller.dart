@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:quickalert/quickalert.dart';
 
-import '../../../data/Branch/branchSave_service.dart';
-import '../../../data/ProfileSave/emailPhoneVerify_service.dart';
+import '../../../../data/Branch/branchSave_service.dart';
+import '../../../../data/ProfileSave/emailPhoneVerify_service.dart';
 
 class AddBranchScreenController extends GetxController {
   // Optional branch data for edit mode

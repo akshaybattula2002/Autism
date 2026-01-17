@@ -1,4 +1,4 @@
-package com.autism.autism;
+package com.autism.demo;
 
 import io.flutter.embedding.android.FlutterActivity;
 

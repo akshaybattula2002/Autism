@@ -1,10 +1,12 @@
 import 'package:autism/app/routes/app_pages.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../data/Contact/contactDetails_service.dart';
-import '../../../model/contact_model.dart';
-import '../../../api_helper/response/exception.dart';
-import '../../addContactData/views/add_contact_data_view.dart';
+import 'package:quickalert/quickalert.dart';
+
+import '../../../../api_helper/response/exception.dart';
+import '../../../../data/Contact/contactDetails_Service.dart';
+import '../../../../model/contact_model.dart';
 
 class ContactDetailsScreenController extends GetxController {
   var fullName = ''.obs;
@@ -18,6 +20,8 @@ class ContactDetailsScreenController extends GetxController {
   var twitter = ''.obs;
 
   var isLoading = true.obs; // <--- Loading state
+  var isDeleting = false.obs; // <--- Deletion state
+
 
   final ContactDetailsService _contactService = ContactDetailsService();
   late final String contactId;
@@ -86,5 +90,59 @@ class ContactDetailsScreenController extends GetxController {
 
 
   }
+
+
+  /// Delete Contact with confirmation
+  Future<void> deleteContact(BuildContext context) async {
+    QuickAlert.show(
+      context: context,
+      type: QuickAlertType.confirm,
+      title: "Delete Contact",
+      text: "Are you sure you want to delete this contact?",
+      confirmBtnText: "Delete",
+      cancelBtnText: "Cancel",
+      confirmBtnColor: Colors.redAccent,
+      onConfirmBtnTap: () async {
+        Navigator.of(context).pop(); // close alert
+
+        try {
+          isDeleting.value = true;
+          final result = await _contactService.deleteContact(contactId: contactId);
+
+          if (result) {
+            Get.back(); // Go back to contact list
+
+            Get.snackbar(
+              "Success",
+              "Contact deleted successfully",
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: Colors.green,
+              colorText: Colors.white,
+            );
+
+          } else {
+            Get.snackbar(
+              "Error",
+              "Failed to delete contact",
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: Colors.redAccent,
+              colorText: Colors.white,
+            );
+          }
+        } catch (e) {
+          Get.snackbar(
+            "Error",
+            e.toString(),
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.redAccent,
+            colorText: Colors.white,
+          );
+        } finally {
+          isDeleting.value = false;
+        }
+      },
+    );
+  }
+
 
 }

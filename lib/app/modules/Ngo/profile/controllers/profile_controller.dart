@@ -1,23 +1,18 @@
 import 'package:get/get.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ProfileController extends GetxController {
-  //TODO: Implement ProfileController
+  final storage = const FlutterSecureStorage();
+  var hasParentId = false.obs;
 
-  final count = 0.obs;
   @override
   void onInit() {
     super.onInit();
+    _checkParentId();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
+  Future<void> _checkParentId() async {
+    final parentId = await storage.read(key: 'parent_id');
+    hasParentId.value = parentId != null && parentId.isNotEmpty;
   }
-
-  @override
-  void onClose() {
-    super.onClose();
-  }
-
-  void increment() => count.value++;
 }

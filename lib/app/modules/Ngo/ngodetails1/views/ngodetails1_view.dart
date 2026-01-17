@@ -145,8 +145,14 @@ class _Ngodetails1ViewState extends State<Ngodetails1View> {
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
-                    onPressed:
-                    controller.isLoading.value ? null : controller.submitForm,
+                    onPressed: controller.isLoading.value
+                        ? null
+                        : () {
+                      // Validate the form before submitting
+                      if (controller.formKey.currentState?.validate() ?? false) {
+                        controller.submitForm();
+                      }
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.darkBlue,
                       shape: RoundedRectangleBorder(
@@ -154,11 +160,15 @@ class _Ngodetails1ViewState extends State<Ngodetails1View> {
                       ),
                     ),
                     child: controller.isLoading.value
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : Obx(() => Text(
-                      controller.isEditMode.value ? "Update" : "Submit",
-                      style: const TextStyle(fontSize: 16, color: Colors.white),
-                    )),
+                        ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.5,
+                      ),
+                    )
+                        : const Text("Submit", style: TextStyle(fontSize: 16, color: Colors.white)),
                   ),
                 );
               })
@@ -193,9 +203,9 @@ class _Ngodetails1ViewState extends State<Ngodetails1View> {
   }
 
   Widget _buildTextField(String label, TextEditingController controller,
-      {int maxLines = 1,
+      {IconData? icon,
         TextInputType keyboardType = TextInputType.text,
-        IconData? icon,
+        int maxLines = 1,
         bool isOptional = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -209,15 +219,46 @@ class _Ngodetails1ViewState extends State<Ngodetails1View> {
           const SizedBox(height: 6),
           TextFormField(
             controller: controller,
-            keyboardType: keyboardType,
             maxLines: maxLines,
-            style: const TextStyle(fontSize: 14),
+            keyboardType: keyboardType,
             decoration: inputDecoration(label, icon: icon),
+            validator: (value) {
+              // Validate Pincode (must be 6 digits)
+              if (label == "PIN Code") {
+                if (value == null || value.isEmpty) {
+                  return '$label is required';
+                }
+                if (value.length != 6) {
+                  return 'Pincode must be 6 digits';
+                }
+                if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                  return 'Pincode must be a number';
+                }
+              }
+              // Validate PAN Card format (should be 10 characters, and in the pattern: XXXXXXXX, X being uppercase letters and digits)
+              if (label == "PAN / TAN") {
+                if (value == null || value.isEmpty) {
+                  return '$label is required';
+                }
+                if (!RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$').hasMatch(value)) {
+                  return 'Invalid PAN card format';
+                }
+              }
+
+              // General check for required fields
+              if (!isOptional && (value == null || value.isEmpty)) {
+                return '$label is required';
+              }
+
+              return null; // No error
+            },
           ),
         ],
       ),
     );
   }
+
+
 
   Widget _buildReadOnlyField({
     required String label,
@@ -257,7 +298,6 @@ class _Ngodetails1ViewState extends State<Ngodetails1View> {
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
           const SizedBox(height: 6),
           Obx(() {
-            print("Dropdown value: ${selectedValue.value}");
             return DropdownButtonFormField<String>(
               value: selectedValue.value.isNotEmpty ? selectedValue.value : null,
               items: options
@@ -269,18 +309,24 @@ class _Ngodetails1ViewState extends State<Ngodetails1View> {
               onChanged: (value) {
                 if (value != null) {
                   selectedValue.value = value;
-                  print("Selected organization type: $value");
                 }
               },
               decoration: inputDecoration(label, icon: icon ?? Icons.business),
               isExpanded: true,
               hint: const Text("Select Organization Type"),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return '$label is required'; // Show custom error message
+                }
+                return null;
+              },
             );
           }),
         ],
       ),
     );
   }
+
 
   // ... other methods remain the same
   Widget _buildImagePicker(Ngodetails1Controller controller) {
@@ -402,22 +448,49 @@ class _Ngodetails1ViewState extends State<Ngodetails1View> {
           Text(label,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
           const SizedBox(height: 6),
+
           Row(
             children: [
               Expanded(
-                child: TextField(
+                child: TextFormField(
                   controller: controller,
                   keyboardType: keyboardType,
                   decoration: inputDecoration(label, icon: icon),
+
+                  // ✅ Phone Validation added here
+                  validator: (value) {
+                    if (label == "Organization Contact Number") {
+                      if (value == null || value.isEmpty) {
+                        return "Contact Number is required";
+                      }
+                      if (!RegExp(r'^[0-9]{10,15}$').hasMatch(value)) {
+                        return "Contact number must be 10–15 digits";
+                      }
+                    }
+                    return null;
+                  },
                 ),
               ),
+
               const SizedBox(width: 8),
+
               ElevatedButton(
-                onPressed: () => onVerify(controller.text),
+                onPressed: () {
+                  // Validate before verifying
+                  if ((controller.text).isEmpty ||
+                      !RegExp(r'^[0-9]{10,15}$').hasMatch(controller.text)) {
+                    Get.snackbar("Invalid Number",
+                        "Contact number must be 10–15 digits",
+                        snackPosition: SnackPosition.BOTTOM,
+                        backgroundColor: Colors.redAccent,
+                        colorText: Colors.white);
+                    return;
+                  }
+                  onVerify(controller.text);
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.lightBlue,
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10)),
                 ),
@@ -430,4 +503,5 @@ class _Ngodetails1ViewState extends State<Ngodetails1View> {
       ),
     );
   }
+
 }

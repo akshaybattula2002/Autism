@@ -1,3 +1,4 @@
+import 'package:autism/app/modules/consultant/consultantRegistration/views/consultant_registration_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../constants/appColors.dart';
@@ -6,16 +7,17 @@ import '../../ngodetails1/views/ngodetails1_view.dart';
 import '../controllers/create_controller.dart';
 
 class CreateView extends GetView<CreateController> {
-  CreateView({super.key});
+  const CreateView({super.key}); // ✅ Now const constructor
 
-  final List<Color> cardColors = [
-    AppColors.orange, // Updated orange
+  // Must be static const to use with const constructor
+  static const List<Color> cardColors = [
+    AppColors.orange,
     AppColors.darkBlue,
     AppColors.lightOrange,
     AppColors.lightBlue,
   ];
 
-  final List<Color> cardSelectionColors = [
+  static const List<Color> cardSelectionColors = [
     AppColors.orange,
     AppColors.darkBlue,
     AppColors.lightOrange,
@@ -55,43 +57,87 @@ class CreateView extends GetView<CreateController> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: ListView.separated(
-          itemCount: titles.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 20),
-          itemBuilder: (context, index) {
-            final color = cardColors[index % cardColors.length];
-            final selectedColor =
-            cardSelectionColors[index % cardSelectionColors.length];
+        child: Column(
+          children: [
+            // 👋 Centered Welcome Header
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.person,
+                  size: 48,
+                  color: AppColors.darkBlue,
+                ),
+                const SizedBox(width: 20),
+                const Text(
+                  'Welcome User',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkBlue,
+                  ),
+                ),
+              ],
+            ),
 
-            return Obx(
-                  () => _CreateProfileCard(
-                title: titles[index],
-                description: descriptions[index],
-                icon: icons[index],
-                color: color,
-                selectedColor: selectedColor,
-                isSelected: controller.selectedUserType.value == index,
-                onTap: () {
-                  controller.selectUserType(index);
+            const SizedBox(height: 25),
 
-                  // ✅ Navigate based on selection
-                  if (index == 0) {
-                    // Parent / Guardian -> ParentDetailsView
-                    Get.to(() =>  ParentDetailsView(), arguments: {
-                      'user_type': index,
-                      'user_type_title': titles[index],
-                    });
-                  } else {
-                    // All other types -> Ngodetails1View
-                    Get.to(() => Ngodetails1View(), arguments: {
-                      'user_type': index,
-                      'user_type_title': titles[index],
-                    });
-                  }
+            // 🧩 The ListView
+            Expanded(
+              child: ListView.separated(
+                itemCount: titles.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 20),
+                itemBuilder: (context, index) {
+                  final color = cardColors[index % cardColors.length];
+                  final selectedColor =
+                  cardSelectionColors[index % cardSelectionColors.length];
+
+                  return Obx(
+                        () => _CreateProfileCard(
+                      title: titles[index],
+                      description: descriptions[index],
+                      icon: icons[index],
+                      color: color,
+                      selectedColor: selectedColor,
+                      isSelected: controller.selectedUserType.value == index,
+                      onTap: () {
+                        controller.selectUserType(index);
+
+                        if (index == 0) {
+                          Get.to(
+                                () => ParentDetailsView(),
+                            arguments: {
+                              'user_type': index,
+                              'user_type_title': titles[index],
+                            },
+                          );
+                        }
+                        else if (index == 1) {
+                          Get.to(
+                                () => Ngodetails1View(),
+                            arguments: {
+                              'user_type': index,
+                              'user_type_title': titles[index],
+                            },
+                          );
+                        }
+                        else if (index == 2) {
+                          Get.to(
+                                () => ConsultantRegistrationView(), // <--- your new screen
+                            arguments: {
+                              'user_type': index,
+                              'user_type_title': titles[index],
+                            },
+                          );
+                        }
+
+                      },
+                    ),
+                  );
                 },
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );

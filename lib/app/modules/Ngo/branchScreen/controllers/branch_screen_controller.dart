@@ -1,9 +1,9 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
-import '../../../api_helper/response/exception.dart';
-import '../../../data/Branch/branchList_service.dart';
-import '../../../model/branch_model.dart';
-import '../../../routes/app_pages.dart';
+import '../../../../api_helper/response/exception.dart';
+import '../../../../data/Branch/branchList_service.dart';
+import '../../../../model/branch_model.dart';
+import '../../../../routes/app_pages.dart';
 
 class BranchScreenController extends GetxController {
   final BranchService _branchService = BranchService();
@@ -35,7 +35,9 @@ class BranchScreenController extends GetxController {
       }
 
       // Fetch branches
-      final branchListResponse = await _branchService.getBranchList(userId: userId!);
+      final branchListResponse = await _branchService.getBranchList(
+        userId: userId!,
+      );
 
       // Assign the fetched branches
       branches.assignAll(branchListResponse.lists);
@@ -51,6 +53,13 @@ class BranchScreenController extends GetxController {
   void addNewBranch() {
     Get.toNamed(Routes.ADD_BRANCH_SCREEN)?.then((_) {
       loadUserIdAndFetchBranches(); // refresh list after adding
+    });
+  }
+
+  void openBranchDetails(String branchId) {
+    Get.toNamed(Routes.BRANCH_DETAILS_SCREEN, arguments: branchId)?.then((_) {
+      // Refresh the branch list when coming back
+      loadUserIdAndFetchBranches();
     });
   }
 }
